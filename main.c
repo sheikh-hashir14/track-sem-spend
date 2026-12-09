@@ -15,6 +15,42 @@ void delay(int d){
     }
 }
 
+int loadData(Record **recs, int *cap, int *count){
+    FILE *fprr = fopen("expenses.txt", "r");
+    //VALIDITY CHECK
+    if(fprr == NULL){
+        printf("Couldn't Open Expenses.txt to Read\n");
+        return 1;
+    }
+    
+    while(1){
+        Record r;
+
+        // IF READ ERROR
+        if(fscanf(fprr, "%d,%d,%50[^,],%f", &r.month, &r.date, &r.item, &r.price) != 4){
+            break;
+        }
+
+        // IF FULL, REALLOC
+        if(*count == *cap){
+            int newCap = *cap * 2;
+            Record *temp = (Record *) realloc (*recs, newCap * sizeof(Record));
+            if(temp == NULL){
+                printf("ERROR: Memory Reallocation for Additional Data Read Failed. Only Read %d Records\n", *cap);
+                return 1;
+            }
+            else{
+                *recs = temp;
+                *cap = newCap;
+            }
+        }
+
+        // READ AND APPEND
+        (*recs)[*count] = r;
+        (*count) ++;
+    }
+}
+
 void writeBalance(float bal){
     FILE *fpbw = fopen("balance.txt", "w");
     if(fpbw == NULL){
@@ -77,13 +113,26 @@ void addRecord(Record *r){
 }
 
 int main(){
+
+    // FOR RECORDS ARRAY
+    int cap = 25;
+    int count = 0;
+    Record *recs = (Record *) calloc (cap, sizeof(Record));
+    if(recs == NULL){
+        printf("ERROR: Could Not Allocate Memory for Records Array\n");
+        return 1;   
+    }
+
+
+    // BALANCE REQS
     float balance;
     FILE *fpbr = fopen("balance.txt", "r");
     if(fpbr == NULL){
         printf("Unable to Open the Balance File\n");
-        balance = 0;
+        return 1;
     }
     fscanf(fpbr, "%f", &balance);
+    fclose(fpbr);
     float *bal = &balance; 
     int choice;
     while(1){
@@ -99,6 +148,7 @@ int main(){
         scanf("%d", &choice);
         switch(choice){
             case 0:
+                free(recs);
                 exit(0);
                 break;
             
@@ -145,3 +195,5 @@ int main(){
         }
     }
 }
+
+
