@@ -27,7 +27,7 @@ int loadData(Record **recs, int *cap, int *count){
         Record r;
 
         // IF READ ERROR
-        if(fscanf(fprr, "%d,%d,%50[^,],%f", &r.month, &r.date, &r.item, &r.price) != 4){
+        if(fscanf(fprr, "%d,%d,%50[^,],%f", &r.month, &r.date, r.item, &r.price) != 4){
             break;
         }
 
@@ -49,6 +49,7 @@ int loadData(Record **recs, int *cap, int *count){
         (*recs)[*count] = r;
         (*count) ++;
     }
+    fclose(fprr);
 }
 
 void writeBalance(float bal){
