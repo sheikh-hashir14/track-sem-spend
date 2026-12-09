@@ -37,7 +37,7 @@ int loadData(Record **recs, int *cap, int *count){
             Record *temp = (Record *) realloc (*recs, newCap * sizeof(Record));
             if(temp == NULL){
                 printf("ERROR: Memory Reallocation for Additional Data Read Failed. Only Read %d Records\n", *cap);
-                return 1;
+                return 2;
             }
             else{
                 *recs = temp;
@@ -50,14 +50,19 @@ int loadData(Record **recs, int *cap, int *count){
         (*count) ++;
     }
     fclose(fprr);
+    return 0;
 }
 
 void writeBalance(float bal){
+
+    // OPEN FILE AND VALIDATE
     FILE *fpbw = fopen("balance.txt", "w");
     if(fpbw == NULL){
         printf("File Could not be Opened\n");
         return;
     }
+
+    // WRITE DATA
     fprintf(fpbw, "%f", bal);
     printf("File Updated Successfully\n");
     fclose(fpbw);
@@ -74,6 +79,8 @@ void removeBalance(float *bal, float amt){
     writeBalance(*bal);
 }
 
+
+// INPUT MONTH AND VALIDATE
 int getMonth(){
     int mon;
     do{
@@ -84,6 +91,7 @@ int getMonth(){
     return mon;
 }
 
+// INOUT DATE AND VALIDATE
 int getDate(){
     int date;
     do{
@@ -94,6 +102,7 @@ int getDate(){
     return date;
 }
 
+// INPUT A FULL RECORD
 void getRecord(Record *r){
     r->month = getMonth();
     r->date = getDate();
@@ -125,7 +134,7 @@ int main(){
     }
 
 
-    // BALANCE REQS
+    // READ BALANCE TO VARIABLE
     float balance;
     FILE *fpbr = fopen("balance.txt", "r");
     if(fpbr == NULL){
@@ -135,6 +144,8 @@ int main(){
     fscanf(fpbr, "%f", &balance);
     fclose(fpbr);
     float *bal = &balance; 
+
+    // MAIN MENU LOOP
     int choice;
     while(1){
         printf("-----SPENDING TRACKER-----\n\n");
@@ -149,6 +160,7 @@ int main(){
         scanf("%d", &choice);
         switch(choice){
             case 0:
+                // EXIT CASE
                 free(recs);
                 exit(0);
                 break;
@@ -188,11 +200,16 @@ int main(){
                 break;
             
             case 3:
+                // CURRENT BALANCE CASE
                 printf("\nCurrent Balance: %.2f\n\n", balance);
                 break;
 
             case 4:
-                
+                // CALCULTE SPENDING FOR A MONTH CASE
+                break;
+
+            default:
+                printf("ERROR: Invalid Choice Entry. Enter a Value from 0 to 6");
         }
     }
 }
