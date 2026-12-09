@@ -1,4 +1,6 @@
 *.exe
 *.o
 *.out
+*.txt
 expenses.txt
+balance.txt
