@@ -19,8 +19,8 @@ int loadData(Record **recs, int *cap, int *count){
     FILE *fprr = fopen("expenses.txt", "r");
     //VALIDITY CHECK
     if(fprr == NULL){
-        printf("Couldn't Open Expenses.txt to Read\n");
-        return 1;
+        printf("ERROR: Couldn't Open Expenses.txt to Read\nexpenses.txt does not exist\nTIP: Add a New record to create expenses.txt\n");
+        return 0;
     }
     
     while(1){
@@ -207,6 +207,7 @@ int main(){
 
                 // CUT FROM BALANCE THE EXPENSE
                 removeBalance(bal, rec->price);
+                free(rec);
                 break;
             }
             
@@ -265,4 +266,3 @@ int main(){
     }
     return 0;
 }
-
