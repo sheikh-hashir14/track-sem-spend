@@ -132,6 +132,13 @@ int main(){
         printf("ERROR: Could Not Allocate Memory for Records Array\n");
         return 1;   
     }
+    if(loadData(&recs, &cap, &count)!=0){
+        printf("Error Occurred in Loading the Expenses. Exiting\n");
+        exit(0);
+    }
+    else{
+        printf("Loaded %d Expense Records\n", count);
+    }
 
 
     // READ BALANCE TO VARIABLE
@@ -139,10 +146,12 @@ int main(){
     FILE *fpbr = fopen("balance.txt", "r");
     if(fpbr == NULL){
         printf("Unable to Open the Balance File\n");
-        return 1;
+        balance = 0;
     }
-    fscanf(fpbr, "%f", &balance);
-    fclose(fpbr);
+    else{
+        fscanf(fpbr, "%f", &balance);
+        fclose(fpbr);
+    }
     float *bal = &balance; 
 
     // MAIN MENU LOOP
@@ -177,6 +186,24 @@ int main(){
 
                 getRecord(rec);
                 addRecord(rec);
+
+                // ADDING TO THE ARRAY ASWELL
+                if(count == cap){
+                    int newCap = cap + 10;
+                    Record *temp = (Record *) realloc (recs, newCap * sizeof(Record));
+                    if(temp == NULL){
+                        printf("ERROR: Mmemory Allocation for Additional Record Failed");
+                        return 1;
+                    }
+                    else{
+                        recs = temp;
+                        cap = newCap;
+                    }
+                }
+                recs[count] = *rec;
+                count++;
+
+                // CUT FROM BALANCE THE EXPENSE
                 removeBalance(bal, rec->price);
                 break;
             }
@@ -206,6 +233,18 @@ int main(){
 
             case 4:
                 // CALCULTE SPENDING FOR A MONTH CASE
+                int mon;
+                int count_of_expenses = 0;
+                float tot_exp = 0;
+                mon = getMonth();
+                for(int i=0 ; i<count ; i++){
+                    if(recs[i].month == mon){
+                        count_of_expenses++;
+                        tot_exp += recs[i].price;
+                    }
+                }
+                printf("%d expenses for the Month %d\n", count_of_expenses, mon);
+                printf("Total Spending: %.2f\n", tot_exp);
                 break;
 
             default:
@@ -213,5 +252,4 @@ int main(){
         }
     }
 }
-
 
