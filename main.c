@@ -86,6 +86,7 @@ int getMonth(){
     do{
         printf("Enter the Month of the expense: ");
         scanf("%d", &mon);
+        if(mon < 1 || mon > 12) printf("Invalid Month. Enter 1-12\n");
     }
     while(mon < 1 || mon > 12);
     return mon;
@@ -97,6 +98,7 @@ int getDate(){
     do{
         printf("Enter the Date of the Expense: ");
         scanf("%d", &date);
+        if(date < 1 || date > 31) printf("Invalid Date. Enter 1-31\n");
     }
     while(date < 1 || date > 31);
     return date;
@@ -157,7 +159,7 @@ int main(){
     // MAIN MENU LOOP
     int choice;
     while(1){
-        printf("-----SPENDING TRACKER-----\n\n");
+        printf("\n-----SPENDING TRACKER-----\n\n");
         printf("1. New Expense Record\n");
         printf("2. Add Balance\n");
         printf("3. Balance Check\n");
@@ -233,23 +235,34 @@ int main(){
 
             case 4:
                 // CALCULTE SPENDING FOR A MONTH CASE
+                printf("-----MONTH-WISE SPENDING CHECK-----\n");
                 int mon;
                 int count_of_expenses = 0;
-                float tot_exp = 0;
+                float tot_mon_exp = 0;
                 mon = getMonth();
                 for(int i=0 ; i<count ; i++){
                     if(recs[i].month == mon){
                         count_of_expenses++;
-                        tot_exp += recs[i].price;
+                        tot_mon_exp += recs[i].price;
                     }
                 }
                 printf("%d expenses for the Month %d\n", count_of_expenses, mon);
-                printf("Total Spending: %.2f\n", tot_exp);
+                printf("Total Spending: %.2f\n", tot_mon_exp);
+                break;
+
+            case 5:
+                printf("-----FULL SEMESTER SPENDING CHECK-----\n");
+                float tot_exp = 0;
+                for(int i=0 ; i<count ; i++){
+                    tot_exp += recs[i].price;
+                }
+                printf("Total Spending for this Semester: %.2f\n", tot_exp);
                 break;
 
             default:
-                printf("ERROR: Invalid Choice Entry. Enter a Value from 0 to 6");
+                printf("ERROR: Invalid Choice Entry. Enter a Value from 0 to 6\n");
         }
     }
+    return 0;
 }
 
